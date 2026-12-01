@@ -41,8 +41,16 @@ export const login = async (req, res) => {
         message: "inavlid password",
       });
     }
+
+    const token = jwt.sign(
+      { id: user._id },
+      process.env.JWT_SECRET,
+      { expiresIn: "1d" }
+    );
+
     return res.status(200).json({
       message: "login success",
+      token
     });
   } catch (error) {
     res.status(500).json({
@@ -75,23 +83,11 @@ export const forgot = async (req, res) => {
     });
   }
 };
+
 export const verifytoken = async (req, res) => {
-  const token = req.headers.authorization?.split(" ")[1];
-  console.log(token);
+  
   try {
-    if (!token) {
-      return res.status(401).json({
-        message: "token is missing",
-      });
-    }
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    const user = await User.findById(decoded.id);
-    if (!user) {
-      return res.status(404).json({
-        message: "user not found",
-      });
-    }
-    return res.status(200).json({
+        return res.status(200).json({
       message: "token verified successfully",
     });
   } catch (error) {
@@ -103,25 +99,11 @@ export const verifytoken = async (req, res) => {
 
 export const changepassword = async (req, res) => {
   const { newpassword } = req.body;
-  const token = req.headers.authorization?.split(" ")[1];
+  
   try {
-    if (!token) {
-      return res.status(401).json({
-        message: "token is missing",
-      });
-    }
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-
-    const user = await User.findById(decoded.id);
-    if (!user) {
-      return res.status(404).json({
-        message: "user not found",
-      });
-    }
-
     const hashPassword = await bcrypt.hash(newpassword, 10);
-    user.password = hashPassword;
-    await user.save();
+    req.user.password = hashPassword;
+    await req.user.save();
     return res.status(200).json({
       message: "password changed successfully",
     });
