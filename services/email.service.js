@@ -14,7 +14,7 @@ const client = new BrevoClient({
 export const sendResetEmail = async (email, token) => {
   try {
 
-    const resetLink = `http://localhost:5173/resetpassword/${token}`;
+    const resetLink = `https://userauthenticationn.netlify.app//resetpassword/${token}`;
 
     const response = await client.transactionalEmails.sendTransacEmail({
       sender: {

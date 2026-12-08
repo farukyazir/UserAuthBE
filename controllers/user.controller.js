@@ -113,3 +113,21 @@ export const changepassword = async (req, res) => {
     });
   }
 }
+
+export const getProfile = async (req, res) => {
+  const {name,email,role} = req.user
+  return res.status(200).json({
+    message:"profile fetched successfully",
+    user:{
+      name,
+      email,
+      role
+    }
+  })
+}
+
+export const verifyAdmin= async (req,res)=>{
+  return res.status(200).json({
+    message:"admin verified successfully"
+  })
+}
